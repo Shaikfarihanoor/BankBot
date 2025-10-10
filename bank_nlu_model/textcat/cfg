@@ -1,0 +1,24 @@
+{
+  "labels":[
+    "loan_inquiry",
+    "greet",
+    "block_card",
+    "view_transactions",
+    "goodbye",
+    "transfer_money",
+    "interest_rates",
+    "check_balance",
+    "feedback",
+    "card_inquiry",
+    "contact_support",
+    "thanks",
+    "branch_locator",
+    "open_account",
+    "update_info",
+    "transaction_inquiry",
+    "out_of_scope",
+    "fixed_deposit"
+  ],
+  "threshold":0.0,
+  "positive_label":null
+}

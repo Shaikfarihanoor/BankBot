@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Transaction History</h2>
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th class="text-end">Amount (₹)</th>
+                <th class="text-end">Balance (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in txns %}
+            <tr>
+                <td>{{ txn.date }}</td>
+                <td>{{ txn.desc }}</td>
+                <td class="text-end">{{ "%.2f"|format(txn.amount) }}</td>
+                <td class="text-end">{{ "%.2f"|format(txn.balance) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

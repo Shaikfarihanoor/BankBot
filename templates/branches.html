@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Branch Locator{% endblock %}
+
+{% block content %}
+<h2 class="page-header text-center">📍 Branch Locator</h2>
+<div class="card p-3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>City</th>
+                <th>Branch Name</th>
+                <th>Address</th>
+                <th>IFSC Code</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for branch in branches %}
+            <tr>
+                <td>{{ branch.city }}</td>
+                <td>{{ branch.name }}</td>
+                <td>{{ branch.address }}</td>
+                <td>{{ branch.ifsc }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="text-center mt-3">
+    <a href="/dashboard" class="btn" style="background-color: #6c63ff; color: white; border: 1px solid #6c63ff; padding: 10px 24px; font-weight: 700; border-radius: 30px;">
+        Back to Dashboard
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+timestamp,user_message,intent,bot_response
+2025-10-09 23:23:57,hi,greet,👋 Hello! How can I help you today?
+2025-10-09 23:24:06,check balance,check_balance,"💸 Just tell me your account number, and I’ll check it."
+2025-10-09 23:24:10,1234,check_balance,💰 Your balance is ₹75000.00
+2025-10-09 23:24:19,transder money,transfer_money,Happy to help. How much would you like to transfer?
+2025-10-09 23:24:29,300,transfer_money,Please enter transfer details like: send 500 to sai
+2025-10-09 23:24:45,send 300 to leena,transfer_money,✅ ₹300.00 has been sent to leena.
+2025-10-09 23:25:01,i want coffee,feedback,We value your opinion! 😊
+2025-10-09 23:25:06,hi,greet,👋 Welcome! Ask me anything about your bank account.
+2025-10-09 23:25:13,hello,greet,Hey there! 😊 What can I do for you?
+2025-10-09 23:25:29,hii,out_of_scope,"Sorry, I can only assist you with bank-related questions."
+2025-10-09 23:25:37,hi,greet,👋 Hello! How can I help you today?
+2025-10-09 23:25:47,card,block_card,Please visit ‘Cards’ page to block your card instantly.
+2025-10-09 23:25:56,show cards,card_inquiry,💳 You can request a new card or block one on the ‘Cards’ page.
+2025-10-09 23:26:06,all cards,card_inquiry,Need help with debit or credit cards? Visit the ‘Cards’ page.
+2025-10-10 15:54:26,hi,transfer_money,Please enter transfer details like: send 500 to name
+2025-10-10 15:54:35,hello,transfer_money,Please enter transfer details like: send 500 to name
+2025-10-10 15:54:44,hi,transfer_money,Please enter transfer details like: send 500 to name
+2025-10-10 15:54:50,transfer money,transfer_money,Please enter transfer details like: send 500 to name
+2025-10-10 15:54:54,500,transfer_money,Please enter transfer details like: send 500 to name
+2025-10-10 15:55:04,send 500 to leena,transfer_money,✅ ₹500.00 has been sent to leena.
+2025-10-10 15:55:08,hi,greet,Hey there! 😊 What can I do for you?
+2025-10-10 15:55:12,hello,greet,Hey there! 😊 What can I do for you?
+2025-10-10 15:55:25,miss you,out_of_scope,"Sorry, I can only assist you with bank-related questions."
+2025-10-10 15:55:33,how are you,out_of_scope,"Sorry, I can only assist you with bank-related questions."
+2025-10-10 15:55:37,crads,out_of_scope,"Sorry, I can only assist you with bank-related questions."
+2025-10-10 15:55:41,cards,card_inquiry,💳 You can request a new card or block one on the ‘Cards’ page.
+2025-10-10 15:55:47,new card,block_card,⚠️ Your card can be blocked via our app or helpline.
+2025-10-10 15:55:55,hi,greet,Hey there! 😊 What can I do for you?

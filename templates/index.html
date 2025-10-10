@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Welcome · Aurora Bank{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    padding: 80px 0;
+  }
+  .hero-card {
+    background: #f8f9fa;
+    border: 1px solid rgba(108,99,255,.25);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.08);
+    overflow: hidden;
+    padding: 40px;
+  }
+  .hero-title { 
+    font-weight: 900; 
+    letter-spacing: .2px; 
+    color: #6c63ff;
+  }
+  .hero-sub { 
+    color: #5c5f6a; 
+    margin-top: 12px;
+  }
+  .hero-cta .btn { 
+    padding: 12px 28px; 
+    font-weight: 700; 
+  }
+  .btn-primary { 
+    background-color: #6c63ff; 
+    border-color: #6c63ff; 
+  }
+  .btn-primary:hover { 
+    background-color: #5851d8; 
+    border-color: #5851d8; 
+  }
+  .btn-outline-primary { 
+    color: #6c63ff; 
+    border-color: #6c63ff; 
+  }
+  .btn-outline-primary:hover { 
+    background-color: #6c63ff; 
+    color: white; 
+  }
+  .feature-icon { 
+    font-size: 28px; 
+    margin-bottom: 6px;
+  }
+  .feature-card div { margin-top: 4px; font-weight: 600; color: #212529; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      
+      <!-- Welcome Text -->
+      <div class="col-lg-7">
+        <div class="hero-card">
+          <h1 class="display-4 hero-title">Welcome to Aurora Bank</h1>
+          <p class="lead hero-sub">Fast, secure, and intelligent banking at your fingertips.</p>
+          <div class="hero-cta mt-4">
+            <a href="/login" class="btn btn-primary me-2">Login</a>
+            <a href="/login" class="btn btn-outline-primary">Explore Dashboard</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="col-lg-5">
+        <div class="card shadow-lg feature-card p-4 text-center">
+          <div class="row g-3">
+            <div class="col-4"><div class="feature-icon">💳</div><div>Cards</div></div>
+            <div class="col-4"><div class="feature-icon">📈</div><div>Transactions</div></div>
+            <div class="col-4"><div class="feature-icon">💬</div><div>Chatbot</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

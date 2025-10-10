@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard · Aurora Bank</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/minty/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: #f5f7fb; }
+    .container { max-width: 1200px; }
+    .stat-card { border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .section-card { border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .table-wrap { max-height: 380px; overflow: auto; }
+    .faq-item { border: 1px solid #e9ecef; border-radius: 10px; padding: 12px 14px; background: #fff; }
+    .filters .form-select, .filters .form-control { min-width: 140px; }
+    .page-actions .btn { white-space: nowrap; }
+    .muted { color: #6c757d; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg" style="background:#2b2d42;">
+    <div class="container">
+      <a class="navbar-brand text-white fw-bold" href="/admin/dashboard">🏦 Aurora Bank · Admin</a>
+      <div class="ms-auto d-flex gap-2">
+        <a href="/" class="btn btn-outline-light">Site</a>
+        <a href="/admin/logout" class="btn btn-danger">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h3 class="m-0">Admin Dashboard</h3>
+        <div class="muted">Welcome, {{ admin }}</div>
+      </div>
+      <div class="page-actions d-flex gap-2">
+        <form method="POST" action="/admin/logs/clear" onsubmit="return confirm('Clear all login logs?');">
+          <button class="btn btn-outline-danger" type="submit">Clear Logs</button>
+        </form>
+        <a href="/admin/logs.csv" class="btn btn-outline-primary">Download Logs (CSV)</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="text-muted">Total Login Events</div>
+            <div class="display-6">{{ stats.total_logs }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="display-6">{{ stats.faq_count }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card section-card">
+          <div class="card-body">
+            <div class="text-muted">Recent Window</div>
+            <div class="display-6">Last 50</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Most Asked Questions - Bar Chart -->
+    <div class="card section-card mb-4">
+      <div class="card-header fw-bold">Most Asked Questions (Sample)</div>
+      <div class="card-body">
+        <canvas id="faqBarChart" height="110"></canvas>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card section-card h-100">
+          <div class="card-header fw-bold d-flex align-items-center justify-content-between">
+            <span>Recent Logins</span>
+            <div class="filters d-flex align-items-center gap-2">
+              <select id="kindFilter" class="form-select form-select-sm">
+                <option value="">All kinds</option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+              </select>
+              <select id="successFilter" class="form-select form-select-sm">
+                <option value="">All results</option>
+                <option value="1">Success</option>
+                <option value="0">Failed</option>
+              </select>
+              <input id="userSearch" class="form-control form-control-sm" placeholder="Search user..." />
+              <a href="/admin/logs.csv" class="btn btn-outline-primary btn-sm">Download Logs (CSV)</a>
+            </div>
+          </div>
+          <div class="card-body table-wrap">
+            <table class="table table-sm align-middle" id="logsTable">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Kind</th>
+                  <th>User</th>
+                  <th>Success</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in logs %}
+                <tr data-kind="{{ row.kind }}" data-success="{{ row.success }}" data-username="{{ row.username | lower }}">
+                  <td class="cell-time">{{ row.timestamp }}</td>
+                  <td class="cell-kind"><span class="badge bg-secondary">{{ row.kind }}</span></td>
+                  <td class="cell-user">{{ row.username }}</td>
+                  <td class="cell-success">{% if row.success == '1' %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td>
+                  <td class="cell-ip">{{ row.ip }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No logs yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <div class="muted small">Page <span id="pageNum">1</span></div>
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-secondary" id="prevPage">Prev</button>
+                <button class="btn btn-sm btn-outline-secondary" id="nextPage">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card section-card mb-4">
+          <div class="card-header fw-bold">Add FAQ</div>
+          <div class="card-body">
+            <form method="POST">
+              <input type="hidden" name="action" value="add_faq">
+              <div class="mb-2">
+                <label class="form-label">Question</label>
+                <input class="form-control" name="question" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Answer</label>
+                <textarea class="form-control" name="answer" rows="3" required></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit">Add</button>
+            </form>
+            <hr>
+            <form method="POST" action="/admin/faqs/import" enctype="multipart/form-data">
+              <label class="form-label">Import FAQs (JSON)</label>
+              <div class="input-group">
+                <input type="file" class="form-control" name="file" accept="application/json" required>
+                <button class="btn btn-outline-secondary" type="submit">Import</button>
+                <a class="btn btn-outline-primary" href="/admin/faqs/export" role="button">Export</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card section-card">
+          <div class="card-header fw-bold">FAQs</div>
+          <div class="card-body d-grid gap-2">
+            {% for f in faqs %}
+              <div class="faq-item">
+                <div class="fw-semibold">Q: {{ f.question }}</div>
+                <div class="text-muted">A: {{ f.answer }}</div>
+                <form method="POST" class="mt-2 d-flex gap-2 flex-wrap">
+                  <input type="hidden" name="action" value="delete_faq">
+                  <input type="hidden" name="id" value="{{ f.id }}">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+                <details class="mt-2">
+                  <summary class="text-primary" style="cursor:pointer;">Edit</summary>
+                  <form method="POST" class="mt-2">
+                    <input type="hidden" name="action" value="update_faq">
+                    <input type="hidden" name="id" value="{{ f.id }}">
+                    <div class="mb-2">
+                      <label class="form-label">Question</label>
+                      <input class="form-control" name="question" value="{{ f.question }}">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Answer</label>
+                      <textarea class="form-control" name="answer" rows="2">{{ f.answer }}</textarea>
+                    </div>
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                  </form>
+                </details>
+              </div>
+            {% else %}
+              <div class="text-center text-muted">No FAQs yet.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Fake data for Most Asked Questions chart
+    const faqLabels = ["Account Balance", "Card Status", "Loan Rates", "Branch IFSC", "Send Money", "Support Hours"];
+    const faqCounts = [42, 35, 28, 22, 18, 12];
+    const ctx = document.getElementById('faqBarChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: faqLabels,
+          datasets: [{
+            label: 'Questions asked',
+            data: faqCounts,
+            backgroundColor: '#6c63ff'
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+
+    // Client-side filters for logs table
+    const kindFilter = document.getElementById('kindFilter');
+    const successFilter = document.getElementById('successFilter');
+    const userSearch = document.getElementById('userSearch');
+    const pageNumEl = document.getElementById('pageNum');
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    let page = 1;
+    const perPage = 10;
+
+    function visibleRows() {
+      return Array.from(document.querySelectorAll('#logsTable tbody tr')).filter(tr => tr.style.display !== 'none');
+    }
+
+    function paginate() {
+      const rows = visibleRows();
+      const total = rows.length;
+      const maxPage = Math.max(1, Math.ceil(total / perPage));
+      page = Math.min(page, maxPage);
+      rows.forEach((tr, idx) => {
+        const start = (page - 1) * perPage;
+        const end = start + perPage;
+        tr.style.visibility = (idx >= start && idx < end) ? 'visible' : 'hidden';
+        tr.style.position = (idx >= start && idx < end) ? '' : 'absolute';
+      });
+      if (pageNumEl) pageNumEl.textContent = String(page);
+      if (prevBtn) prevBtn.disabled = (page <= 1);
+      if (nextBtn) nextBtn.disabled = (page >= maxPage);
+    }
+
+    function applyFilters() {
+      const k = kindFilter.value;
+      const s = successFilter.value;
+      const u = userSearch.value.trim().toLowerCase();
+      document.querySelectorAll('#logsTable tbody tr').forEach(tr => {
+        const okKind = !k || tr.dataset.kind === k;
+        const okSuccess = !s || tr.dataset.success === s;
+        const okUser = !u || (tr.dataset.username || '').includes(u);
+        tr.style.display = (okKind && okSuccess && okUser) ? '' : 'none';
+      });
+      page = 1;
+      paginate();
+    }
+    [kindFilter, successFilter, userSearch].forEach(el => el && el.addEventListener('input', applyFilters));
+    prevBtn && prevBtn.addEventListener('click', () => { page = Math.max(1, page - 1); paginate(); });
+    nextBtn && nextBtn.addEventListener('click', () => { page = page + 1; paginate(); });
+    // Initial paginate
+    applyFilters();
+  </script>
+</body>
+</html>
